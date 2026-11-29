@@ -15,8 +15,8 @@ tomhennen-wrangle-integration-fixture-<VER>.tgz
 tomhennen-wrangle-integration-fixture-<VER>.tgz.intoto.jsonl
 wrangle-pnpm-fixture-<VER>.tgz
 wrangle-pnpm-fixture-<VER>.tgz.intoto.jsonl
-wrangle-test-fixture-crate-<VER>.crate
-wrangle-test-fixture-crate-<VER>.crate.intoto.jsonl
+wrangle-test-fixture-<VER>.crate
+wrangle-test-fixture-<VER>.crate.intoto.jsonl
 wrangle-test-fixture-crate-nolock-<VER>.crate
 wrangle-test-fixture-crate-nolock-<VER>.crate.intoto.jsonl
 wrangle-test-fixture-go_<TAG>_linux_amd64.tar.gz
