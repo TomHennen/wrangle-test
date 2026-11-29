@@ -1,6 +1,6 @@
 # Normalized release asset set (shape, not exact versions): each dist + its
 # paired .intoto.jsonl bundle, one <type>-metadata-<shortname>.zip per build,
-# and one checksums.txt (go and rustbin each upload theirs under that name).
+# go's checksums.txt, and rustbin's rustbin-checksums-<shortname>.txt.
 # <VER>/<TAG> mask per-run-variable parts.
 # The asset set is config-independent: integration/ and showcase/ assets.golden
 # differ only by the crate and rustbin fixtures, which the showcase does not build yet.
@@ -12,6 +12,7 @@ npm-metadata-npm.zip
 npm-metadata-pnpm.zip
 python-metadata-python-pip.zip
 python-metadata-python-uv.zip
+rustbin-checksums-rustbin.txt
 rustbin-metadata-rustbin.zip
 tomhennen-wrangle-integration-fixture-<VER>.tgz
 tomhennen-wrangle-integration-fixture-<VER>.tgz.intoto.jsonl

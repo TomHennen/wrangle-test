@@ -385,10 +385,10 @@ jobs:
 
   # Rustbin fixture — one binary built natively for Linux x86-64 and macOS
   # arm64: tests -> per-target cargo auditable build -> collect -> SBOM ->
-  # provenance -> one VSA per archive -> release.
+  # provenance -> one VSA per archive -> release. Only a tag is attested: a
+  # VSA names the archive's release download URL.
   test-rustbin:
-    # After test-go: both upload a checksums.txt to the run's release.
-    needs: [ref-guard, test-go]
+    needs: [ref-guard]
     permissions:
       actions: read         # source scan: Scorecard reads the Actions API
       security-events: write  # source-scan SARIF -> Security tab
@@ -406,6 +406,7 @@ jobs:
 
   # Each archive's VSA must name that archive's own release download URL.
   verify-rustbin-vsa-gate:
+    if: ${{ github.ref_type == 'tag' }}
     needs: [test-rustbin]
     runs-on: ubuntu-latest
     permissions:
@@ -423,7 +424,7 @@ jobs:
       - uses: TomHennen/wrangle/actions/verify-vsa@__WRANGLE_SHA__
         with:
           path: dist/
-          release-url-prefix: ${{ needs.test-rustbin.outputs.release-url-prefix }}
+          resource-uri-prefix: ${{ needs.test-rustbin.outputs.resource-uri-prefix }}
 
   test-scan:
     permissions:

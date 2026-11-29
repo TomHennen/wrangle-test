@@ -34,7 +34,7 @@ normalize_assets() {
             "s/_${go_ver}(_linux_)/_<TAG>\1/")"
         # A rustbin archive keeps its target triple after the version; the
         # generic rule below would swallow the triple and merge the targets.
-        if [[ "$name" =~ ^(.*)-[0-9][0-9A-Za-z.]*-((x86_64|aarch64)-[a-z0-9_-]+\.tar\.gz.*)$ ]]; then
+        if [[ "$name" =~ ^(.*)-[0-9][0-9A-Za-z.-]*-((x86_64|aarch64)-[a-z0-9_-]+\.tar\.gz.*)$ ]]; then
             printf '%s-<VER>-%s\n' "${BASH_REMATCH[1]}" "${BASH_REMATCH[2]}"
             continue
         fi
