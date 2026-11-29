@@ -38,6 +38,7 @@ in the wrangle repo for the full specification.
 | `go/` | Go (`build_and_publish_go.yml`) | gofmt + vet + **`go test`** + govulncheck + goreleaser build, SBOM, SLSA L3 provenance, verify |
 | `crate/` | Rust crate (`build_and_publish_crate.yml`) | fmt + **`cargo test`** + `cargo package`, verifying build, SBOM, SLSA L3 provenance, verify, dry-run publish |
 | `crate-nolock/` | Rust crate (`build_and_publish_crate.yml`) | Same crate with no committed `Cargo.lock`: generated-lockfile path |
+| `rustbin/` | Rust binary (`build_and_publish_rustbin.yml`) | fmt + **`cargo test`** + `cargo auditable build` per target (Linux x86-64, macOS arm64), SBOM, SLSA L3 provenance, one VSA per archive, release |
 | `scan/` | Source scan (`check_source_change.yml`) | OSV + Zizmor on a minimal Go project |
 
 Each fixture is a real, adopter-shaped project: the `shell`, `python-pip`,

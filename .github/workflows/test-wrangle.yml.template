@@ -383,6 +383,48 @@ jobs:
           path: crate-nolock
           dry-run: "true"
 
+  # Rustbin fixture — one binary built natively for Linux x86-64 and macOS
+  # arm64: tests -> per-target cargo auditable build -> collect -> SBOM ->
+  # provenance -> one VSA per archive -> release.
+  test-rustbin:
+    # After test-go: both upload a checksums.txt to the run's release.
+    needs: [ref-guard, test-go]
+    permissions:
+      actions: read         # source scan: Scorecard reads the Actions API
+      security-events: write  # source-scan SARIF -> Security tab
+      contents: write   # wrangle's publish job creates the release if absent + attaches the attested set
+      id-token: write
+      attestations: write   # wrangle attest job (actions/attest-build-provenance)
+    uses: TomHennen/wrangle/.github/workflows/build_and_publish_rustbin.yml@__WRANGLE_SHA__
+    with:
+      path: rustbin
+      targets: x86_64-unknown-linux-gnu aarch64-apple-darwin
+      release-events: non-pull-request
+      scan-tools: zizmor   # osv covered once in test-scan (see test-shell)
+      # Integration runs a reduced scan set; verify against the provenance tier it satisfies (default/strict are validated by the showcase + golden set). See TomHennen/wrangle#497.
+      policy: policies/wrangle-provenance-rustbin-v1.hjson
+
+  # Each archive's VSA must name that archive's own release download URL.
+  verify-rustbin-vsa-gate:
+    needs: [test-rustbin]
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read   # download-artifact reads this run's dist + VSA artifacts
+    # VSA signer ref is the PR-head SHA, not a release tag (see verify-npm-vsa-gate).
+    env:
+      WRANGLE_VSA_NON_STRICT: "1"
+    steps:
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: ${{ needs.test-rustbin.outputs.dist-artifact-name }}
+          path: dist/
+      # checksums.txt is the manifest, not a VSA subject.
+      - run: rm dist/checksums.txt
+      - uses: TomHennen/wrangle/actions/verify-vsa@__WRANGLE_SHA__
+        with:
+          path: dist/
+          release-url-prefix: ${{ needs.test-rustbin.outputs.release-url-prefix }}
+
   test-scan:
     permissions:
       actions: read
@@ -400,7 +442,7 @@ jobs:
   # ===================================================================
 
   # Golden-set assertion over the assembled release: the rationalized asset set
-  # (python/python-uv/npm/pnpm/go/crate ecosystems) and each bundle's predicate types
+  # (python/python-uv/npm/pnpm/go/crate/rustbin ecosystems) and each bundle's predicate types
   # must match the integration config's checked-in goldens (scan-tools: zizmor
   # → one scan/v1). Catches a silently no-op'd asset attach (#501) and a missing
   # scan attestation (#492) on the wrangle PR's dispatch check. Tag-gated: the
@@ -408,7 +450,7 @@ jobs:
   # creates it and attaches the attested set.
   golden:
     if: ${{ github.ref_type == 'tag' }}
-    needs: [test-python-pip, test-python-uv, test-npm, test-pnpm, test-go, test-crate, test-crate-nolock]
+    needs: [test-python-pip, test-python-uv, test-npm, test-pnpm, test-go, test-crate, test-crate-nolock, test-rustbin]
     runs-on: ubuntu-latest
     permissions:
       contents: read   # gh release download (read the assembled release)
