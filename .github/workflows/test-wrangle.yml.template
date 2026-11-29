@@ -332,7 +332,6 @@ jobs:
     needs: [test-crate]
     runs-on: ubuntu-latest
     permissions:
-      actions: read    # download-artifact reads this run's dist + VSA artifacts
       contents: read
     # VSA signer ref is the PR-head SHA, not a release tag (see verify-npm-vsa-gate).
     env:
@@ -345,6 +344,43 @@ jobs:
           toolchain: ${{ needs.test-crate.outputs.toolchain }}
           ref: ${{ needs.test-crate.outputs.commit }}
           path: crate
+          dry-run: "true"
+
+  # Crate fixture with no committed Cargo.lock: wrangle resolves one under the
+  # publish-age cooldown, every job uses it, and the publish side recovers it
+  # from the verified .crate.
+  test-crate-nolock:
+    needs: [ref-guard]
+    permissions:
+      actions: read         # source scan: Scorecard reads the Actions API
+      security-events: write  # source-scan SARIF -> Security tab
+      contents: write   # wrangle's verify job creates the release if absent + attaches the attested set
+      id-token: write
+      attestations: write   # wrangle attest job (actions/attest-build-provenance)
+    uses: TomHennen/wrangle/.github/workflows/build_and_publish_crate.yml@__WRANGLE_SHA__
+    with:
+      path: crate-nolock
+      release-events: non-pull-request
+      scan-tools: zizmor   # osv covered once in test-scan (see test-shell)
+      # Integration runs a reduced scan set; verify against the provenance tier it satisfies (default/strict are validated by the showcase + golden set). See TomHennen/wrangle#497.
+      policy: policies/wrangle-provenance-crate-v1.hjson
+
+  publish-crate-nolock-dry-run:
+    needs: [test-crate-nolock]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    # VSA signer ref is the PR-head SHA, not a release tag (see verify-npm-vsa-gate).
+    env:
+      WRANGLE_VSA_NON_STRICT: "1"
+    steps:
+      - uses: TomHennen/wrangle/actions/publish-crate@__WRANGLE_SHA__
+        with:
+          dist-artifact-name: ${{ needs.test-crate-nolock.outputs.dist-artifact-name }}
+          resource-uri: ${{ needs.test-crate-nolock.outputs.resource-uri }}
+          toolchain: ${{ needs.test-crate-nolock.outputs.toolchain }}
+          ref: ${{ needs.test-crate-nolock.outputs.commit }}
+          path: crate-nolock
           dry-run: "true"
 
   test-scan:
@@ -372,7 +408,7 @@ jobs:
   # creates it and attaches the attested set.
   golden:
     if: ${{ github.ref_type == 'tag' }}
-    needs: [test-python-pip, test-python-uv, test-npm, test-pnpm, test-go, test-crate]
+    needs: [test-python-pip, test-python-uv, test-npm, test-pnpm, test-go, test-crate, test-crate-nolock]
     runs-on: ubuntu-latest
     permissions:
       contents: read   # gh release download (read the assembled release)

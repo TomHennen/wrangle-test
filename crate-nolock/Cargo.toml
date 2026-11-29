@@ -1,0 +1,12 @@
+[package]
+name = "wrangle-test-fixture-crate-nolock"
+version = "0.1.0"
+edition = "2021"
+description = "Disposable test fixture for wrangle's crate integration tests (no committed Cargo.lock). Do not depend on this crate."
+license = "MIT"
+repository = "https://github.com/TomHennen/wrangle-test"
+build = "build.rs"
+publish = false
+
+[dependencies]
+itoa = "1"

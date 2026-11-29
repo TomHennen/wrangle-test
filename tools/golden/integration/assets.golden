@@ -2,8 +2,9 @@
 # paired .intoto.jsonl bundle, one <type>-metadata-<shortname>.zip per build,
 # and go's checksums.txt. <VER>/<TAG> mask per-run-variable parts.
 # The asset set is config-independent: integration/ and showcase/ assets.golden
-# differ only by the crate fixture, which the showcase does not build yet.
+# differ only by the crate fixtures, which the showcase does not build yet.
 checksums.txt
+crate-metadata-crate-nolock.zip
 crate-metadata-crate.zip
 go-metadata-go.zip
 npm-metadata-npm.zip
@@ -16,6 +17,8 @@ wrangle-pnpm-fixture-<VER>.tgz
 wrangle-pnpm-fixture-<VER>.tgz.intoto.jsonl
 wrangle-test-fixture-crate-<VER>.crate
 wrangle-test-fixture-crate-<VER>.crate.intoto.jsonl
+wrangle-test-fixture-crate-nolock-<VER>.crate
+wrangle-test-fixture-crate-nolock-<VER>.crate.intoto.jsonl
 wrangle-test-fixture-go_<TAG>_linux_amd64.tar.gz
 wrangle-test-fixture-go_<TAG>_linux_amd64.tar.gz.intoto.jsonl
 wrangle_test_fixture-<VER>.tar.gz
