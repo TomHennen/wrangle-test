@@ -10,7 +10,7 @@ set -f
 #
 # Tokens normalized:
 #   <VER>  a package version sitting before a dist extension — the npm/pnpm
-#          `.tgz`, python `.whl` / `.tar.gz`, separated by `-` or `_`.
+#          `.tgz`, python `.whl` / `.tar.gz`, cargo `.crate`, separated by `-` or `_`.
 #   <TAG>  the release tag carried in go's archive name (vYYYYMMDD-<sha7>,
 #          vX.Y.Z, or the per-PR 0.0.0-pr.<n>.<runid>).
 #
@@ -35,7 +35,7 @@ normalize_assets() {
         # digit-led, of digits / letters / `.` / `_` / `-`; the trailing
         # extension (and any `.intoto.jsonl` bundle suffix) is preserved.
         name="$(printf '%s\n' "$name" | sed -E \
-            's/[-_][0-9][0-9A-Za-z._-]*(\.(tgz|whl|tar\.gz))/-<VER>\1/')"
+            's/[-_][0-9][0-9A-Za-z._-]*(\.(tgz|whl|tar\.gz|crate))/-<VER>\1/')"
         printf '%s\n' "$name"
     done | sort -u
 }

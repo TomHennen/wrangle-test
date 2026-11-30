@@ -30,7 +30,8 @@ The predicate golden is config-aware — the scan-tools set decides which
   (`test-wrangle.yml.template`).
 
 The asset set does not vary by config, so `integration/assets.golden` and
-`showcase/assets.golden` are byte-identical by design.
+`showcase/assets.golden` differ only by the crate fixtures, which the showcase
+does not build yet.
 
 ## Run / update
 

@@ -36,6 +36,8 @@ in the wrangle repo for the full specification.
 | `npm/` | npm (`build_and_publish_npm.yml`) | `npm ci` + **`npm test`** + `npm pack`, SBOM, SLSA L3 provenance, verify |
 | `pnpm/` | npm (`build_and_publish_npm.yml`) | pnpm tooling path: `pnpm install` + **`pnpm test`** + `pnpm pack` |
 | `go/` | Go (`build_and_publish_go.yml`) | gofmt + vet + **`go test`** + govulncheck + goreleaser build, SBOM, SLSA L3 provenance, verify |
+| `crate/` | Rust crate (`build_and_publish_crate.yml`) | fmt + **`cargo test`** + `cargo package`, verifying build, SBOM, SLSA L3 provenance, verify, dry-run publish |
+| `crate-nolock/` | Rust crate (`build_and_publish_crate.yml`) | Same crate with no committed `Cargo.lock`: generated-lockfile path |
 | `scan/` | Source scan (`check_source_change.yml`) | OSV + Zizmor on a minimal Go project |
 
 Each fixture is a real, adopter-shaped project: the `shell`, `python-pip`,
