@@ -11,6 +11,7 @@ set -f
 # Tokens normalized:
 #   <VER>  a package version sitting before a dist extension — the npm/pnpm
 #          `.tgz`, python `.whl` / `.tar.gz`, cargo `.crate`, separated by `-` or `_`.
+#          A rustbin archive carries it before its target triple.
 #   <TAG>  the release tag carried in go's archive name (vYYYYMMDD-<sha7>,
 #          vX.Y.Z, or the per-PR 0.0.0-pr.<n>.<runid>).
 #
@@ -31,6 +32,12 @@ normalize_assets() {
         # mistaken for the tag.
         name="$(printf '%s\n' "$name" | sed -E \
             "s/_${go_ver}(_linux_)/_<TAG>\1/")"
+        # A rustbin archive keeps its target triple after the version; the
+        # generic rule below would swallow the triple and merge the targets.
+        if [[ "$name" =~ ^(.*)-[0-9][0-9A-Za-z.-]*-((x86_64|aarch64)-[a-z0-9_-]+\.tar\.gz.*)$ ]]; then
+            printf '%s-<VER>-%s\n' "${BASH_REMATCH[1]}" "${BASH_REMATCH[2]}"
+            continue
+        fi
         # Replace the version that precedes a dist extension. The version run is
         # digit-led, of digits / letters / `.` / `_` / `-`; the trailing
         # extension (and any `.intoto.jsonl` bundle suffix) is preserved.

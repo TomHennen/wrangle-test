@@ -48,6 +48,26 @@ EOF
     [ "${lines[1]}" = "wrangle-test-fixture-go_<TAG>_linux_amd64.tar.gz.intoto.jsonl" ]
 }
 
+@test "normalize keeps each rustbin target as its own asset" {
+    run normalize_assets v1.2.3 <<'EOF'
+wrangle-test-fixture-rustbin-0.1.0-x86_64-unknown-linux-gnu.tar.gz
+wrangle-test-fixture-rustbin-0.1.0-aarch64-apple-darwin.tar.gz.intoto.jsonl
+EOF
+    [ "$status" -eq 0 ]
+    [ "${lines[0]}" = "wrangle-test-fixture-rustbin-<VER>-aarch64-apple-darwin.tar.gz.intoto.jsonl" ]
+    [ "${lines[1]}" = "wrangle-test-fixture-rustbin-<VER>-x86_64-unknown-linux-gnu.tar.gz" ]
+}
+
+@test "normalize keeps the rustbin target triple after a pre-release version" {
+    run normalize_assets v1.2.3 <<'EOF'
+tool-0.1.0-rc.1-x86_64-unknown-linux-gnu.tar.gz
+tool-0.1.0-rc.1-aarch64-apple-darwin.tar.gz
+EOF
+    [ "$status" -eq 0 ]
+    [ "${lines[0]}" = "tool-<VER>-aarch64-apple-darwin.tar.gz" ]
+    [ "${lines[1]}" = "tool-<VER>-x86_64-unknown-linux-gnu.tar.gz" ]
+}
+
 @test "normalize leaves the metadata zip and checksums untouched" {
     run normalize_assets v1.2.3 <<'EOF'
 go-metadata-go.zip

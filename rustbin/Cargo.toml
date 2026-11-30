@@ -1,0 +1,11 @@
+[package]
+name = "wrangle-test-fixture-rustbin"
+version = "0.1.0"
+edition = "2021"
+description = "Disposable test fixture for wrangle's rustbin integration tests."
+license = "MIT"
+repository = "https://github.com/TomHennen/wrangle-test"
+publish = false
+
+[dependencies]
+itoa = "1"
