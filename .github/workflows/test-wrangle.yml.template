@@ -327,7 +327,7 @@ jobs:
       policy: policies/wrangle-provenance-crate-v1.hjson
 
   # Adopter publish path, stopped before any crates.io token exists: verify the
-  # .crate against this run's VSA, then repackage the commit to the same digest.
+  # .crate against this run's VSA and build the upload from it.
   publish-crate-dry-run:
     needs: [test-crate]
     runs-on: ubuntu-latest
@@ -341,14 +341,10 @@ jobs:
         with:
           dist-artifact-name: ${{ needs.test-crate.outputs.dist-artifact-name }}
           resource-uri: ${{ needs.test-crate.outputs.resource-uri }}
-          toolchain: ${{ needs.test-crate.outputs.toolchain }}
-          ref: ${{ needs.test-crate.outputs.commit }}
-          path: crate
           dry-run: "true"
 
   # Crate fixture with no committed Cargo.lock: wrangle resolves one under the
-  # publish-age cooldown, every job uses it, and the publish side recovers it
-  # from the verified .crate.
+  # publish-age cooldown and every job uses it.
   test-crate-nolock:
     needs: [ref-guard]
     permissions:
@@ -364,24 +360,6 @@ jobs:
       scan-tools: zizmor   # osv covered once in test-scan (see test-shell)
       # Integration runs a reduced scan set; verify against the provenance tier it satisfies (default/strict are validated by the showcase + golden set). See TomHennen/wrangle#497.
       policy: policies/wrangle-provenance-crate-v1.hjson
-
-  publish-crate-nolock-dry-run:
-    needs: [test-crate-nolock]
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-    # VSA signer ref is the PR-head SHA, not a release tag (see verify-npm-vsa-gate).
-    env:
-      WRANGLE_VSA_NON_STRICT: "1"
-    steps:
-      - uses: TomHennen/wrangle/actions/publish-crate@__WRANGLE_SHA__
-        with:
-          dist-artifact-name: ${{ needs.test-crate-nolock.outputs.dist-artifact-name }}
-          resource-uri: ${{ needs.test-crate-nolock.outputs.resource-uri }}
-          toolchain: ${{ needs.test-crate-nolock.outputs.toolchain }}
-          ref: ${{ needs.test-crate-nolock.outputs.commit }}
-          path: crate-nolock
-          dry-run: "true"
 
   test-scan:
     permissions:
